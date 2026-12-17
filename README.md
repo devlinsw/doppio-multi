@@ -231,6 +231,56 @@ Restart Doppio, enable **Speak** and click the microphone. Try **“Show your re
 - [ ] Distribute signed, notarized macOS builds with a verified upgrade path.
 - [ ] Bring the desktop host to additional platforms using the same controller.
 
+
+### Doppio Multi — fork development roadmap
+
+**Status: planning only.** The immediate priority is to experiment with the unmodified upstream application on an Apple M1 Pro with 16 GB unified memory. No custom development is required for this baseline phase. The following milestones describe future work, not currently implemented features.
+
+**Objective:** Build a model-independent desktop assistant that accumulates operational knowledge, turns repeated reasoning into tested reusable skills, and reduces cost and latency over time.
+
+#### Phase 0 — Baseline experimentation
+- [ ] Install and test upstream Doppio with its supported configuration; start with keyboard, then evaluate voice and desktop control.
+- [ ] Test provider compatibility, especially OpenRouter's decision and streaming Responses endpoints. Do not assume every model supports the required protocol.
+- [ ] Record task completion, latency, interruptions, failures, token consumption and actual API charges. Use representative desktop tasks and a five-hour daily usage scenario.
+
+#### Phase 1 — Multi-provider reasoning and cost controls
+- [ ] Preserve the Swift desktop host and Python controller; add a provider abstraction and configurable model roles.
+- [ ] Use Jev 1.16 via OpenRouter for rapid decisions and visual targeting, DeepSeek V4.1 Flash via OpenRouter for primary reasoning, and GPT-6.2 Astra via the direct OpenAI API for difficult text reasoning. Verify model IDs, availability, image support, tool calling and streaming compatibility before implementation; add adapters where necessary.
+- [ ] Support manual escalation ("Use Astra for this") and automatic escalation through a bounded consult tool. Escalate on repeated failures, unfamiliar complexity or consequential decisions; require user confirmation for consequential actions.
+- [ ] Start with a target of 90% DeepSeek / 10% Astra among reasoning requests, excluding Jev observations. Treat percentages as measurement targets, not random routing rules.
+- [ ] Later introduce Sol as an intermediate tier, targeting 90% DeepSeek / 8% Sol / 2% Astra, subject to measured quality and cost.
+- [ ] Track per-provider input, cached input, output/reasoning tokens, latency, errors and estimated versus actual cost. Add configurable budgets, timeouts, cancellation, fallback and loop limits.
+- [ ] Keep API keys outside version control. Support configurable pricing and temporary discounts; the initial Astra promotion ends January 15, 2027, and must not be assumed permanent.
+
+#### Phase 2 — Persistent memory
+- [ ] Add a local SQLite-backed store for preferences, corrections, task outcomes, application knowledge and approved procedures, with optional semantic retrieval.
+- [ ] Retrieve only relevant context; retain provenance, timestamps and confidence. Provide inspection, editing, export and deletion controls.
+- [ ] Redact secrets and sensitive screen content; avoid retaining raw screenshots, audio or private records by default. Keep provider data sharing explicit.
+
+#### Phase 3 — Workflow learning
+- [ ] Capture successful task plans, prerequisites, parameters, execution steps, verification checks and failure recovery.
+- [ ] Match recurring requests to previously verified workflows before invoking expensive reasoning. Validate current application state and invalidate stale procedures.
+- [ ] Support commands such as "Remember how you did that", "Turn this into a reusable skill", and "Find a cheaper way to accomplish this".
+
+#### Phase 4 — Reusable skills and deterministic execution
+- [ ] Convert repeated workflows into parameterized Python functions, AppleScript, Shortcuts, native APIs or MCP tools; prefer reliable APIs over GUI automation when available.
+- [ ] Maintain a versioned skill registry with schemas, permissions, preconditions, tests, postconditions and rollback guidance.
+- [ ] Require review and sandbox testing before enabling generated skills. Use AI for interpretation and exceptions rather than deterministic calculations or routine execution.
+- [ ] Evaluate representative workflows such as meeting records, document generation, financial calculations and repository maintenance using synthetic or authorized data.
+
+#### Phase 5 — Adaptive routing and evaluation
+- [ ] Route known tasks to approved skills first, simple decisions to Jev, routine reasoning to DeepSeek, difficult tasks to Sol and frontier reasoning to Astra.
+- [ ] Compare completion rate, correction rate, latency and cost per successful task against the Phase 0 baseline. Measure savings from memory retrieval, skill reuse and reduced premium escalation.
+- [ ] Preserve interruption semantics and permission checks across all providers and execution paths. Escalate or ask the user when verification fails.
+
+#### Phase 6 — Controlled self-improvement
+- [ ] Periodically analyze failures, repeated corrections, costly tasks and opportunities for new skills.
+- [ ] Generate proposed improvements, regression tests and GitHub pull requests in an isolated development environment.
+- [ ] Require human approval before production changes, permission expansion or deployment; maintain audit logs and rollback capability.
+- [ ] Explore optional Hermes and Archimedes interoperability through a shared, permission-scoped knowledge and skills interface. Keep this independent of the core desktop assistant and verify integration capabilities first.
+
+**Success criteria:** Increasing verified task completion and skill reuse, decreasing cost per successful task and premium-model dependence, while preserving user control, privacy, responsiveness and upstream compatibility. No automatic model retraining is required; learning resides primarily in the harness, memory and approved executable skills.
+
 ## Contribute
 
 **Help build Doppio.** We welcome pull requests that improve window targeting, test interruptions across devices and languages, add app integrations or measure latency.
